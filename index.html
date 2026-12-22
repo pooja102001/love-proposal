@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff0f5">
+  <title>Love Proposal Challenge</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; margin: 0; padding: 24px; display: grid; place-items: center;
+      color: #51243b; background: radial-gradient(circle at 20% 20%, #fff 0 8%, transparent 9%),
+        linear-gradient(145deg, #fff0f5, #ffe2ec 55%, #f9d7ff);
+    }
+    .card {
+      width: min(100%, 470px); padding: 34px 30px; text-align: center; background: #ffffffed;
+      border: 1px solid #ffffff; border-radius: 24px; box-shadow: 0 18px 55px #a13c6b22;
+    }
+    .heart { display: block; margin: 0 auto 10px; color: #ed4d8c; font-size: 74px; line-height: 1;
+      animation: beat 1s ease-in-out infinite; filter: drop-shadow(0 8px 12px #ed4d8c33); }
+    @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.13); } }
+    h1 { margin: 10px 0 8px; color: #d63378; font-size: clamp(1.7rem, 6vw, 2.2rem); }
+    p { line-height: 1.55; }
+    .intro { margin: 0 0 22px; color: #765264; }
+    label { display: block; margin-bottom: 8px; font-weight: 650; }
+    input { width: 100%; padding: 13px 14px; border: 1px solid #dfb6c9; border-radius: 12px;
+      color: #51243b; background: white; font: inherit; }
+    input:focus { outline: 3px solid #f5a7c7; border-color: #d63378; }
+    button { margin-top: 12px; padding: 12px 22px; border: 0; border-radius: 12px; color: white;
+      background: #d63378; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #b92364; }
+    button:focus-visible { outline: 3px solid #7e2550; outline-offset: 3px; }
+    button:disabled, input:disabled { opacity: .65; cursor: not-allowed; }
+    .tries { margin: 12px 0 0; color: #806273; font-size: .95rem; }
+    .message { min-height: 28px; margin: 16px 0 0; font-weight: 650; }
+    .success { color: #bd2367; }
+    .failure { color: #994e27; }
+    .hidden { display: none; }
+    .sparkles { font-size: 1.3rem; letter-spacing: .25rem; }
+    @media (max-width: 420px) { .card { padding: 28px 20px; } }
+    @media (prefers-reduced-motion: reduce) { .heart { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="heart" aria-hidden="true">♥</div>
+    <h1>Love Proposal Challenge</h1>
+    <p class="intro">Hi darling! Guess the password to unlock a little surprise.<br>Do you know who the hottest person here is?</p>
+    <form id="game">
+      <label for="guess">Your guess</label>
+      <input id="guess" name="guess" autocomplete="off" required aria-describedby="tries">
+      <button id="submit" type="submit">Unlock the surprise</button>
+      <p class="tries" id="tries" aria-live="polite">You have 3 tries.</p>
+    </form>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <div id="ending" class="hidden">
+      <p class="sparkles" aria-hidden="true">✦ ♥ ✦</p>
+      <h2>I LOVE YOU!</h2>
+      <p>Will you be my Valentine?</p>
+      <button id="play-again" type="button">Play again</button>
+    </div>
+  </main>
+  <script>
+    const form = document.querySelector("#game");
+    const guess = document.querySelector("#guess");
+    const triesText = document.querySelector("#tries");
+    const message = document.querySelector("#message");
+    const ending = document.querySelector("#ending");
+    let attempts = 3;
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (guess.value === "me") {
+        form.classList.add("hidden");
+        message.textContent = "Access granted! You unlocked the secret message.";
+        message.className = "message success";
+        ending.classList.remove("hidden");
+        return;
+      }
+      attempts -= 1;
+      guess.value = "";
+      if (attempts > 0) {
+        message.textContent = "Access denied. Try again.";
+        message.className = "message failure";
+        triesText.textContent = `You have ${attempts} ${attempts === 1 ? "try" : "tries"} left.`;
+        guess.focus();
+      } else {
+        form.classList.add("hidden");
+        message.textContent = "You’ve run out of tries. Better luck next time!";
+        message.className = "message failure";
+        ending.innerHTML = '<button id="play-again" type="button">Play again</button>';
+        ending.classList.remove("hidden");
+      }
+    });
+
+    function resetGame() {
+      attempts = 3;
+      form.reset();
+      form.classList.remove("hidden");
+      triesText.textContent = "You have 3 tries.";
+      message.textContent = "";
+      message.className = "message";
+      ending.classList.add("hidden");
+      ending.innerHTML = '<p class="sparkles" aria-hidden="true">✦ ♥ ✦</p><h2>I LOVE YOU!</h2><p>Will you be my Valentine?</p><button id="play-again" type="button">Play again</button>';
+      guess.focus();
+    }
+
+    ending.addEventListener("click", (event) => {
+      if (event.target.id === "play-again") resetGame();
+    });
+  </script>
+</body>
+</html>
